@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tenses Sentence Builder - Grade 10</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #4e73df, #1cc88a);
+    text-align: center;
+    padding: 20px;
+    color: white;
+}
+
+#game-box {
+    background: white;
+    color: black;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 800px;
+    margin: auto;
+}
+
+.word-bank, .answer-area {
+    min-height: 70px;
+    border: 2px dashed #999;
+    padding: 10px;
+    margin: 15px 0;
+    border-radius: 10px;
+}
+
+.word {
+    display: inline-block;
+    padding: 8px 12px;
+    margin: 5px;
+    background: #4e73df;
+    color: white;
+    border-radius: 8px;
+    cursor: grab;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #1cc88a;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#result {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#score {
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Tenses Sentence Builder</h1>
+<p>Susun kalimat dengan benar sesuai tenses!</p>
+
+<div id="game-box">
+    <h3 id="question-number">Question 1 of 20</h3>
+
+    <div class="word-bank" id="wordBank"></div>
+
+    <h4>Susun di bawah ini:</h4>
+    <div class="answer-area" id="answerArea"></div>
+
+    <button onclick="checkAnswer()">Check Answer</button>
+
+    <p id="result"></p>
+    <p id="score">Score: 0</p>
+</div>
+
+<script>
+const sentences = [
+"She studies English every day",
+"They are playing football now",
+"I visited Bali last year",
+"We were watching a movie at 7 pm",
+"He has finished his homework",
+"I will call you tonight",
+"The sun rises in the east",
+"My mother is cooking dinner",
+"They went to school yesterday",
+"I was reading a book when you called",
+"She has lived here for five years",
+"We will travel next month",
+"He plays the guitar well",
+"They are studying for the exam",
+"I bought a new phone",
+"She was sleeping at midnight",
+"We have seen that movie",
+"I will help you tomorrow",
+"The teacher explains the lesson",
+"They cleaned the classroom"
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answeredCorrectly = false;
+
+const wordBank = document.getElementById("wordBank");
+const answerArea = document.getElementById("answerArea");
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion() {
+    answeredCorrectly = false;
+    wordBank.innerHTML = "";
+    answerArea.innerHTML = "";
+    document.getElementById("result").textContent = "";
+
+    let words = sentences[currentQuestion].split(" ");
+    words = shuffle(words);
+
+    words.forEach(word => {
+        let span = createWord(word);
+        wordBank.appendChild(span);
+    });
+
+    document.getElementById("question-number").textContent =
+        "Question " + (currentQuestion + 1) + " of 20";
+}
+
+function createWord(word) {
+    let span = document.createElement("span");
+    span.textContent = word;
+    span.classList.add("word");
+    span.draggable = true;
+
+    span.addEventListener("dragstart", e => {
+        e.dataTransfer.setData("text", word);
+        e.dataTransfer.setData("id", Math.random());
+        span.classList.add("dragging");
+    });
+
+    return span;
+}
+
+function setupDrop(area) {
+    area.addEventListener("dragover", e => e.preventDefault());
+
+    area.addEventListener("drop", e => {
+        e.preventDefault();
+        const dragged = document.querySelector(".dragging");
+        if (dragged) {
+            area.appendChild(dragged);
+            dragged.classList.remove("dragging");
+        }
+    });
+}
+
+setupDrop(wordBank);
+setupDrop(answerArea);
+
+function checkAnswer() {
+    if (answeredCorrectly) return;
+
+    let answer = "";
+    const words = answerArea.querySelectorAll(".word");
+    words.forEach(w => answer += w.textContent + " ");
+    answer = answer.trim();
+
+    if (answer === sentences[currentQuestion]) {
+        document.getElementById("result").textContent = "✅ Correct!";
+        document.getElementById("result").style.color = "green";
+        score += 5;
+        document.getElementById("score").textContent = "Score: " + score;
+
+        answeredCorrectly = true;
+
+        setTimeout(() => {
+            currentQuestion++;
+            if (currentQuestion < sentences.length) {
+                loadQuestion();
+            } else {
+                document.getElementById("game-box").innerHTML =
+                "<h2>🎉 Game Over!</h2><p>Your Final Score: " + score + "</p>";
+            }
+        }, 1000);
+
+    } else {
+        document.getElementById("result").textContent =
+        "❌ Wrong! Try again.";
+        document.getElementById("result").style.color = "red";
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
